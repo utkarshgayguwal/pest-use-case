@@ -43,8 +43,9 @@ class ProductController extends Controller
             ]);
 
             return $this->successResponse(
-                $product,
-                'Product created successfully'
+                ProductResource::make($product),
+                'Product created successfully',
+                201
             );
         } catch (\Exception $e) {
             \Log::error([$e->getMessage(), $e->getLine(), $e->getFile()]);
@@ -56,7 +57,7 @@ class ProductController extends Controller
     {
         try {
             $product = Product::find($id);
-            
+
             if (!$product) {
                 return $this->notFoundResponse();
             }
@@ -72,7 +73,7 @@ class ProductController extends Controller
     {
         try {
             $product = Product::find($id);
-            
+
             if (!$product) {
                 return $this->notFoundResponse();
             }
@@ -98,7 +99,7 @@ class ProductController extends Controller
     {
         try {
             $product = Product::find($id);
-            
+
             if (!$product) {
                 return $this->notFoundResponse();
             }
