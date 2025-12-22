@@ -8,7 +8,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     // Create a test product for testing show, update, and delete
-    $product = Product::factory()->create([
+    $this->product = Product::factory()->create([
         'name' => 'Test Product',
         'description' => 'This is a test product',
         'price' => 99.99,
@@ -16,7 +16,7 @@ beforeEach(function () {
     ]);
 
     // Create some additional products for testing pagination and listing
-    Product::factory()->count(5)->create();
+    Product::factory()->count(11)->create();
 });
 
 // Test listing products
@@ -28,7 +28,7 @@ it('can list products with pagination', function () {
             $json->has('data')
                 ->has('meta')
                 ->has('links')
-                ->where('meta.total', 6) // 1 from beforeEach + 5 from factory
+                ->where('meta.total', 12) // 1 from beforeEach + 5 from factory
                 ->etc()
         );
 });
@@ -88,7 +88,7 @@ it('can show a product', function () {
                 ->where('data.id', $this->product->id)
                 ->where('data.name', $this->product->name)
                 ->where('data.description', $this->product->description)
-                ->where('data.price', $this->product->price)
+                ->where('data.price', (string)$this->product->price)
                 ->where('data.stock', $this->product->stock)
                 ->etc()
         );
@@ -132,6 +132,7 @@ it('returns 404 when updating non-existent product', function () {
     $nonExistentId = 9999;
     $response = $this->putJson("/api/products/{$nonExistentId}", [
         'name' => 'Test',
+        'description' => 'description',
         'price' => 100,
         'stock' => 10
     ]);
@@ -150,8 +151,11 @@ it('can delete a product', function () {
             'success' => true,
             'message' => 'Product deleted successfully'
         ]);
+        
+    $this->assertSoftDeleted('products', [
+        'id' => $product->id,
+    ]);
 
-    $this->assertDatabaseMissing('products', ['id' => $product->id]);
 });
 
 // Test deleting a non-existent product
