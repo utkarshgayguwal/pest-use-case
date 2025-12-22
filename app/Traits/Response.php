@@ -47,15 +47,18 @@ trait Response
         ], $status);
     }
 
-    public function successResponse($data = null, $message = "Resource fetched successfully.", $status = self::SUCCESS)  
+    public function successResponse($data = null, $message = "Resource fetched successfully.", $status = self::SUCCESS)
     {
         if($status == self::CREATED){
             return response()->json([
+                "success" => true,
+                "data" => $data,
                 "message" => $message,
                 "status" => $status,
             ], $status);
         } else {
             return response()->json([
+                "success" => true,
                 "data" => $data,
                 "message" => $message,
                 "status" => $status,
